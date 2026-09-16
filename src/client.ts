@@ -165,6 +165,8 @@ const defaultNotificationHandlers: {[method: string]: (client: LSPClient, params
 export type LSPClientConfig = {
   /// The project root URI passed to the server, when necessary.
   rootUri?: string
+  /// Initialization options passed to the server.
+  initializationOptions?: any;
   /// An optional function to create a
   /// [workspace](#lsp-client.Workspace) object for the client to use.
   /// When not given, this will default to a simple workspace that
@@ -285,6 +287,7 @@ export class LSPClient {
       processId: null,
       clientInfo: {name: "@codemirror/lsp-client"},
       rootUri: this.config.rootUri || null,
+      initializationOptions: this.config.initializationOptions,
       capabilities
     }).promise.then(resp => {
       this.serverCapabilities = resp.capabilities
