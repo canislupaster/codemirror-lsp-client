@@ -1,3 +1,9 @@
+## 6.3.0 (2026-09-17)
+
+### New features
+
+Allow configuration of the `initializationOptions` passed to the server.
+
 ## 6.2.5 (2026-06-09)
 
 ### Bug fixes
