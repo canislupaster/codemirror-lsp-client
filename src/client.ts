@@ -60,8 +60,7 @@ const clientCapabilities: lsp.ClientCapabilities = {
     declaration: {},
     implementation: {},
     typeDefinition: {},
-    references: {},
-    diagnostic: {},
+    references: {}
   },
   window: {
     showMessage: {}
