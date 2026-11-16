@@ -1,3 +1,9 @@
+## 6.3.1 (2026-11-16)
+
+### Bug fixes
+
+Remove `diagnostics` from the declared capabilities, since that relates to _pull_ diagnostics.
+
 ## 6.3.0 (2026-09-17)
 
 ### New features
