@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.loose.json",
+	  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+  },
+	"include": ["src/*.ts"],
+	"exclude": ["test"]
+}

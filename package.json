@@ -11,8 +11,7 @@
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
-    "test": "cm-runtests",
-    "prepare": "cm-buildhelper src/index.ts"
+    "test": "cm-runtests"
   },
   "dependencies": {
     "marked": "^15.0.12",

@@ -38,7 +38,7 @@ export function serverDiagnostics(): LSPClientExtension {
           from: plugin.unsyncedChanges.mapPos(plugin.fromPosition(item.range.start, plugin.syncedDoc)),
           to: plugin.unsyncedChanges.mapPos(plugin.fromPosition(item.range.end, plugin.syncedDoc)),
           severity: toSeverity(item.severity ?? 1),
-          message: item.message,
+          message: item.message as string,
         }))))
         return true
       }

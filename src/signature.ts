@@ -229,10 +229,10 @@ export const prevSignature: Command = view => {
 /// - Ctrl-Shift-Space (Cmd-Shift-Space on macOS) to
 ///   [`showSignatureHelp`](#lsp-client.showSignatureHelp)
 ///
-/// - Ctrl-Shift-ArrowUp (Cmd-Shift-ArrowUp on macOS) to
+/// - ArrowUp to
 ///   [`prevSignature`](#lsp-client.prevSignature)
 ///
-/// - Ctrl-Shift-ArrowDown (Cmd-Shift-ArrowDown on macOS) to
+/// - ArrowDown to
 ///   [`nextSignature`](#lsp-client.nextSignature)
 ///
 /// Note that these keys are automatically bound by
@@ -240,8 +240,8 @@ export const prevSignature: Command = view => {
 /// `keymap: false`.
 export const signatureKeymap: readonly KeyBinding[] = [
   {key: "Mod-Shift-Space", run: showSignatureHelp},
-  {key: "Mod-Shift-ArrowUp", run: prevSignature},
-  {key: "Mod-Shift-ArrowDown", run: nextSignature},
+  {key: "ArrowUp", run: prevSignature},
+  {key: "ArrowDown", run: nextSignature},
 ]
 
 /// Returns an extension that enables signature help. Will bind the

@@ -145,7 +145,7 @@ export const serverCompletionSource: CompletionSource = context => {
 
     return {
       from, to,
-      options: result.items.map<Completion>((item, i) => {
+      options: result.items.map((item, i) => {
         let text = item.textEdit?.newText || item.textEditText || item.insertText || item.label
         let option: Completion = {
           label: item.filterText || item.label,
