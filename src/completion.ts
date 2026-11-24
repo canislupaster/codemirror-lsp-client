@@ -208,9 +208,15 @@ const kindToType: {[kind: number]: string} = {
   12: "constant", // Value
   13: "constant", // Enum
   14: "keyword", // Keyword
+  15: "snippet", // Snippet
   16: "constant", // Color
+  17: "file", // File
+  18: "reference", // Reference
+  19: "file", // Folder
   20: "constant", // EnumMember
   21: "constant", // Constant
   22: "class", // Struct
+  23: "event", // Event
+  24: "operator", // Operator
   25: "type" // TypeParameter
 }
