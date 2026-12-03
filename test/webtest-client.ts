@@ -337,6 +337,21 @@ describe("LSPClient", () => {
       // which after the HEADER insertion is the third line.
       ist(cm.state.sliceDoc(), "HEADER\nL0\nL1\nMID\nL2\n..Zap")
     })
+
+    it("can combine additional text edits with a snippet", async () => {
+      let {client} = setup()
+      let cm = ed(client, {doc: "\nm", selection: {anchor: 2}, extensions: [
+        serverCompletion(),
+        autocompletion({interactionDelay: 0, activateOnTypingDelay: 10})
+      ]})
+      startCompletion(cm)
+      await wait(60)
+      let cs = currentCompletions(cm.state)
+      ist(cs.length, 1)
+      ist(cs[0].label, "mmm")
+      acceptCompletion(cm)
+      ist(cm.state.sliceDoc(), "!\nmm()")
+    })
   })
 
   describe("hoverTooltips", () => {

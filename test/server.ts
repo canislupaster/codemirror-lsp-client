@@ -62,6 +62,9 @@ const requestHandlers: {[method: string]: (params: any, server: DummyServer) => 
         {label: "Zap", kind: 7, insertText: "Zap", additionalTextEdits: [
           {range: {start: {line: 2, character: 0}, end: {line: 2, character: 0}}, newText: "MID\n"},
         ]},
+        {label: "mmm", kind: 3, insertText: "mm(${1})", insertTextFormat: 2, additionalTextEdits: [
+          {range: {start: {line: 0, character: 0}, end: {line: 0, character: 0}}, newText: "!"}
+        ]}
       ]
     }
   },

@@ -1,6 +1,5 @@
 import type * as lsp from "vscode-languageserver-protocol"
 import {EditorState, Extension, Facet, ChangeDesc, ChangeSpec} from "@codemirror/state"
-import {EditorView} from "@codemirror/view"
 import {CompletionSource, Completion, CompletionResult, CompletionContext,
         snippet, autocompletion, insertCompletionText} from "@codemirror/autocomplete"
 import {LSPPlugin} from "./plugin"
@@ -81,14 +80,18 @@ function shouldTriggerCompletion(plugin: LSPPlugin, character: string) : "identi
 
 type TextEdit = {from: number, to: number, text: string}
 
-type ExtraEdits = {index: number, edits: readonly TextEdit[], text: string}
+type ExtraEdits = {
+  index: number,
+  edits: readonly TextEdit[],
+  main: string | ApplyFunc
+}
 
 function resultMapper(changes: ChangeDesc | null, extraEdits: ExtraEdits[]) {
   return (result: CompletionResult, newChanges: ChangeDesc): CompletionResult => {
     changes = changes ? changes.composeDesc(newChanges) : newChanges
     let options = result.options.slice()
-    for (let {index, edits, text} of extraEdits)
-      options[index] = {...options[index], apply: applyEdits(edits, text, changes)}
+    for (let {index, edits, main} of extraEdits)
+      options[index] = {...options[index], apply: applyEdits(edits, main, changes)}
     return {
       ...result,
       options,
@@ -97,9 +100,10 @@ function resultMapper(changes: ChangeDesc | null, extraEdits: ExtraEdits[]) {
   }
 }
 
-function applyEdits(edits: readonly TextEdit[], text: string, mapped: ChangeDesc | null) {
-  return (view: EditorView, completion: Completion, from: number, to: number) => {
-    let base = insertCompletionText(view.state, text, from, to)
+type ApplyFunc = ReturnType<typeof snippet>
+
+function applyEdits(edits: readonly TextEdit[], main: string | ApplyFunc, mapped: ChangeDesc | null): ApplyFunc {
+  return ({state, dispatch}, completion, from, to) => {
     let changes: ChangeSpec[] = []
     for (let {from, to, text} of edits) {
       if (mapped) {
@@ -110,7 +114,11 @@ function applyEdits(edits: readonly TextEdit[], text: string, mapped: ChangeDesc
       }
       changes.push({from, to, insert: text})
     }
-    view.dispatch(base, {changes})
+    if (typeof main == "string") {
+      dispatch(state.update(insertCompletionText(state, main, from, to), {changes}))
+    } else {
+      main({state, dispatch: tr => dispatch(state.update(tr, {changes}))}, completion, from, to)
+    }
   }
 }
 
@@ -147,20 +155,19 @@ export const serverCompletionSource: CompletionSource = context => {
           option.commitCharacters = item.commitCharacters
         if (item.detail) option.detail = item.detail
         if (item.sortText) option.sortText = item.sortText
-        if (insertTextFormat == 2 /* Snippet */) {
-          option.apply = (view, c, from, to) => snippet(lspToSnippet(text))(view, c, from, to)
-        } else if (item.additionalTextEdits) {
-          let edits: TextEdit[] = []
+        let extra: TextEdit[] | undefined
+        let apply: string | ApplyFunc = insertTextFormat == 2 ? snippet(lspToSnippet(text)) : text
+        if (item.additionalTextEdits) {
+          extra = []
           for (let edit of item.additionalTextEdits) {
             let from = fromPositionChecked(context.state.doc, edit.range.start)
             let to = fromPositionChecked(context.state.doc, edit.range.end)
-            if (from != null && to != null) edits.push({from, to, text: edit.newText})
+            if (from != null && to != null) extra.push({from, to, text: edit.newText})
           }
-          extraEdits.push({index: i, text, edits})
-          option.apply = applyEdits(edits, text, null)
-        } else if (option.label != text) {
-          option.apply = text
+          extraEdits.push({index: i, main: apply, edits: extra})
+          apply = applyEdits(extra, apply, null)
         }
+        if (apply != option.label) option.apply = apply
         if (item.documentation) option.info = () => renderDocInfo(plugin, item.documentation!)
         return option
       }),
