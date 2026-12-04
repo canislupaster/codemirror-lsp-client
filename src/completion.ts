@@ -9,6 +9,8 @@ import {fromPositionChecked} from "./pos"
 // one. Remove backslashes before `$}]`, which don't support backslash
 // escapes in CodeMirror, and expand `$1` to `${1}`.
 function lspToSnippet(text: string): string {
+  // If a dollar sign before a brace is escaped, move the backslash to the brace
+  text = text.replace(/\\\$\{/g, "$\\{")
   return text.replace(/\\([$}\\])|\$(\d+)/g, (_m, esc, field) => esc || `\${${field}}`)
 }
 
